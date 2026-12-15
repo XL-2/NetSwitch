@@ -7,7 +7,7 @@ A small Windows system-tray utility for manually switching which network interfa
 - Switch to **Ethernet first** for gaming — stable and low-latency.
 - Switch to **Wi-Fi first** for downloads — let your wireless connection run at full speed.
 
-Current version: **1.5.14**
+Current version: **1.5.14** · [Full changelog](CHANGELOG_EN.md)
 
 ![Preview](界面预览.png)
 
