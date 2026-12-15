@@ -4,6 +4,8 @@
 
 Many PCs have both an Ethernet cable and Wi-Fi connected — and face a dilemma: **Ethernet is often only 100 Mbps but rock-solid with no ping spikes, while Wi-Fi can saturate a gigabit link but may stutter when roaming or signal fluctuates**. NetSwitch was built for exactly this case. It lives in the system tray and lets you switch the outbound priority between the two adapters with one click: stable Ethernet for gaming, full-speed Wi-Fi for downloads. Switching just adjusts interface metrics — no unplugging cables, no digging through system settings.
 
+> This project was developed and debugged entirely with AI, powered by the **WorkBuddy agent**.
+
 - Switch to **Ethernet first** for gaming — stable and low-latency.
 - Switch to **Wi-Fi first** for downloads — let your wireless connection run at full speed.
 
