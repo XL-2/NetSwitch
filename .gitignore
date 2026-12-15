@@ -1,0 +1,18 @@
+# 构建缓存与中间产物
+_build/
+dist/
+build/
+*.spec
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+
+# 运行日志
+*.log
+
+# 编辑器 / 系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
