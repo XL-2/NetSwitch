@@ -1,5 +1,7 @@
 # NetSwitch · 网络优先级
 
+[中文](README.md) | [English](README_EN.md)
+
 一个驻留 Windows 系统托盘的小工具，用来手动切换电脑「有线 / 无线」的出口优先级。
 
 - 打游戏时切到 **有线优先**，保证稳定低延迟；
