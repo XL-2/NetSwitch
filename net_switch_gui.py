@@ -2190,7 +2190,14 @@ class App:
         else:
             mode = "none"
 
+        prev = self.current
         self.current = mode
+        # pystray 的原生菜单只在“构建那一刻”求值一次 checked（Windows 上
+        # 不是每次右键都重算）。模式在后台刷新里变了，必须显式重建菜单，
+        # 否则托盘右键里那两个 radio 的勾永远停在上次重建时的模式上——
+        # 切完模式再看菜单，勾正好是反的。
+        if prev != mode and self.tray:
+            self.tray.refresh_menu()
         self.sync_tray_icon(mode)
         if self.window_visible:
             self._render()
@@ -2437,6 +2444,19 @@ class Tray:
         except Exception:
             log("tray icon update failed: " + traceback.format_exc())
             return False
+
+    def refresh_menu(self):
+        """重建托盘菜单，让「游戏/下载」radio 的 checked 跟上当前模式。
+
+        pystray 只在构建菜单时求值 checked 回调（Windows 不随属性变化自动刷新），
+        模式在后台切换完成时得主动调 update_menu，否则菜单里的勾会滞后一拍。
+        """
+        if not self.icon:
+            return
+        try:
+            self.icon.update_menu()
+        except Exception:
+            log("tray menu refresh failed: " + traceback.format_exc())
 
     # ---------- 切换期间的托盘转圈动画 ----------
     def set_spinning(self, spinning):

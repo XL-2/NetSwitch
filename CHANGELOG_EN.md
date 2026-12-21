@@ -8,6 +8,7 @@ The complete history of every release from v1.0.0 to date, newest first.
 
 | Version | Date | Summary |
 | --- | --- | --- |
+| v1.5.15 | 2026-12-22 | Fix stale (looks reversed) Game/Download checkmarks in tray menu |
 | v1.5.14 | 2026-12-15 | Fix blank Ethernet speed in the panel |
 | v1.5.13 | 2026-12-15 | Fix tray icon / panel mode mismatch on startup |
 | v1.5.12 | 2026-12-14 | Fix tray icon stuck in loading ring after switching |
@@ -32,6 +33,15 @@ The complete history of every release from v1.0.0 to date, newest first.
 | v1.0.0 | 2026-12-03 | First release: scripts → floating window → tray → installer |
 
 ---
+
+## v1.5.15 (2026-12-22)
+
+**Fix "reversed" Game / Download checkmarks in the tray context menu**
+
+- Symptom: after switching modes, the checkmark in the tray context menu still sat on the previous mode, looking exactly opposite to the panel and icon.
+- Root cause: pystray's native Windows menu evaluates the `checked` callbacks only when the menu is built and never recalculates them. `app.current` changes only after the background switch completes, and the code never called `update_menu()`. pystray rebuilds the menu only when a menu-item callback returns — which happens right after `apply()` is queued, before the switch finishes — so the old mode is baked in.
+- Fix: `_set_state()` remembers the previous `current` and calls the new `Tray.refresh_menu()` (`icon.update_menu()`) whenever it changes; an unchanged mode does not rebuild.
+- Verified: mocked `_set_state` — rebuild only on change (download → 1, game → 2, same mode → 0 extra, back → 3).
 
 ## v1.5.14 (2026-12-15)
 
