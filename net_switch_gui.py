@@ -1169,6 +1169,7 @@ class App:
         save_config(cfg)
         self._invalidate_bg()
         self._render()
+        self._refresh_tray_menu()
 
     def toggle_expand(self):
         """灵动岛：点一下展开详情，再点收起。"""
@@ -1730,9 +1731,11 @@ class App:
             m.add_command(label="无线优先", command=self.on_download)
             m.add_separator()
             sm = tk.Menu(m, tearoff=0)
+            # 三个样式项必须共用同一个变量，Tk 的 radio 才是互斥的一组
+            style_var = tk.StringVar(value=self.style)
             for key in STYLES:
                 sm.add_radiobutton(label=STYLE_NAMES[key], value=key,
-                                   variable=tk.StringVar(value=self.style),
+                                   variable=style_var,
                                    command=lambda k=key: self.set_style(k))
             m.add_cascade(label="面板样式", menu=sm)
             m.add_command(label="刷新状态", command=self.refresh_all)
@@ -1825,6 +1828,10 @@ class App:
         cfg = load_config()
         cfg["show_window"] = True
         save_config(cfg)
+        # 隐藏期间轮询只在更新数据、没重绘过画布：显示时补一次重绘，
+        # 让面板立刻反映当前模式，而不是等下一轮轮询。
+        self._render()
+        self._refresh_tray_menu()
 
     def hide_window(self):
         if not self.window_visible:
@@ -1837,6 +1844,7 @@ class App:
         cfg = load_config()
         cfg["show_window"] = False
         save_config(cfg)
+        self._refresh_tray_menu()
         # 关闭悬浮窗不再弹“仍在后台运行”的气泡（用户要求：非切换结果不打扰）
 
     def toggle_window(self):
@@ -2196,11 +2204,17 @@ class App:
         # 不是每次右键都重算）。模式在后台刷新里变了，必须显式重建菜单，
         # 否则托盘右键里那两个 radio 的勾永远停在上次重建时的模式上——
         # 切完模式再看菜单，勾正好是反的。
-        if prev != mode and self.tray:
-            self.tray.refresh_menu()
+        if prev != mode:
+            self._refresh_tray_menu()
         self.sync_tray_icon(mode)
         if self.window_visible:
             self._render()
+
+    def _refresh_tray_menu(self):
+        """托盘菜单上的勾选（模式 / 显示悬浮窗 / 面板样式 / 开机自启）都是
+        构建菜单时求值一次的；对应状态一变就要主动重建，否则菜单里的勾滞后。"""
+        if self.tray:
+            self.tray.refresh_menu()
 
     def sync_tray_icon(self, mode):
         """模式变化时切换托盘图标（有线=网口 / 无线=WiFi，没有第三种）。
@@ -2512,6 +2526,8 @@ class Tray:
         ok = set_autostart(target)
         if ok:
             self.autostart = target
+            # 自启状态在托盘菜单里是个 checked 项，变了立刻重建菜单
+            self.refresh_menu()
         msg = ("开机自启已开启" if target else "开机自启已关闭") if ok else "设置失败：需要管理员权限"
         # 自启开关属于操作，不弹气泡，只在面板里显示结果
         self.ui(lambda: self.app.flash(msg, warn=not ok))

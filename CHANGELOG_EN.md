@@ -8,6 +8,7 @@ The complete history of every release from v1.0.0 to date, newest first.
 
 | Version | Date | Summary |
 | --- | --- | --- |
+| v1.5.16 | 2026-12-22 | Sync the remaining tray checkmarks (Show window / Panel style / Autostart) |
 | v1.5.15 | 2026-12-22 | Fix stale (looks reversed) Game/Download checkmarks in tray menu |
 | v1.5.14 | 2026-12-15 | Fix blank Ethernet speed in the panel |
 | v1.5.13 | 2026-12-15 | Fix tray icon / panel mode mismatch on startup |
@@ -33,6 +34,16 @@ The complete history of every release from v1.0.0 to date, newest first.
 | v1.0.0 | 2026-12-03 | First release: scripts → floating window → tray → installer |
 
 ---
+
+## v1.5.16 (2026-12-22)
+
+**Fix the remaining stale tray-menu checkmarks (Show window / Panel style / Autostart)**
+
+- Symptom: after switching modes, the "Show window" checkmark still sat on its previous value; the "Panel style" radio and "Launch at startup" check had the same problem.
+- Root cause: same as v1.5.15 — pystray's native menu evaluates `checked` only when the menu is built. These three actions change state later on the main thread via a queue (the menu had already been rebuilt with the old value when the tray callback returned), and previously `update_menu()` was only called when `current` changed.
+- Fix: added `App._refresh_tray_menu()` as the single entry point and call `refresh_menu()` right after state changes in `set_style()`, `show_window()`, `hide_window()` and `on_toggle_autostart()`. All four checkable tray groups (mode, show window, panel style, autostart) now stay in sync.
+- Also: `show_window()` now calls `_render()` so changes made while hidden show up immediately instead of waiting for the next poll; the three style items in the panel's own context menu now share one `StringVar` so the mutually exclusive highlight no longer briefly shows two checked items.
+- Verified: all 5 mock tests pass — menu rebuild on mode change (only on change), `set_style`, hide/show, autostart toggle, and safe when no tray exists.
 
 ## v1.5.15 (2026-12-22)
 

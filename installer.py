@@ -22,7 +22,7 @@ APP_NAME = "网络优先级"
 APP_EXE = "NetSwitch.exe"
 README_NAME = "使用说明.txt"
 TASK_NAME = "NetSwitchTray"
-VERSION = "1.5.15"
+VERSION = "1.5.16"
 CREATE_NO_WINDOW = 0x08000000
 
 
